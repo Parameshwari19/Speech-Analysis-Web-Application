@@ -1,4 +1,4 @@
-# AI Communication Coach
+# Speech Analysis Web Application
 
 A full-stack application that helps you practice speaking and improve your
 communication skills. Record yourself through the microphone, get an
