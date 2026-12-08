@@ -1,274 +1,366 @@
 # Speech Analysis Web Application
 
-A full-stack application that helps you practice speaking and improve your
-communication skills. Record yourself through the microphone, get an
-instant AI-powered breakdown of your **grammar**, **vocabulary**, **filler
-words**, and **speaking speed (WPM)**, receive a weighted **communication
-score**, and track your progress over time on a personal dashboard.
+A full-stack web application designed to help users improve their spoken English through automated speech analysis. Users can record or upload audio and receive insights into grammar, vocabulary richness, filler words, speaking speed (WPM), and sentiment.
 
+The application combines speech recognition and Natural Language Processing (NLP) to generate a weighted communication score and track speaking performance through a personalized dashboard.
+
+## Features
+
+- **User Authentication:** User registration, login, logout, and JWT-based protected routes.
+- **Audio Recording:** Record speech directly through the browser using the MediaRecorder API, with a live waveform meter.
+- **Speech-to-Text:** Convert recorded audio into text using Faster-Whisper.
+- **Grammar Analysis:** Identify grammatical errors using LanguageTool.
+- **Vocabulary Analysis:** Evaluate lexical diversity and advanced-word usage using spaCy.
+- **Filler Word Detection:** Identify commonly used filler words such as "um", "uh", "like", and "you know".
+- **Speaking Speed Analysis:** Calculate speaking speed in words per minute (WPM).
+- **Sentiment Analysis:** Analyze the emotional tone of speech using NLTK VADER.
+- **Communication Score:** Generate an overall score based on five speech analysis metrics.
+- **Performance Dashboard:** Display average score, best score, average WPM, filler statistics, and score trends.
+- **Report Management:** Save, view, and delete previous speech analysis reports.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 18, JavaScript, React Router, Axios |
+| UI and Visualization | HTML, CSS, Chart.js, react-chartjs-2 |
+| Backend | Python, FastAPI |
+| Database | SQLite, SQLAlchemy |
+| Authentication | JWT, Passlib, bcrypt |
+| Speech Recognition | Faster-Whisper |
+| NLP | spaCy, NLTK VADER, LanguageTool |
+| Data Processing | Pandas, NumPy |
+| Development Tools | VS Code, Postman, Git, GitHub |
+
+## System Architecture
+
+```text
+          User
+           |
+           v
+    React Frontend
+           |
+           | REST API Requests
+           v
+      FastAPI Backend
+           |
+     +-----+------+
+     |            |
+     v            v
+Authentication  Audio Processing
+     |            |
+     |            v
+     |       Faster-Whisper
+     |            |
+     |            v
+     |       Speech Transcript
+     |            |
+     |            v
+     |       NLP Analysis
+     |            |
+     |     +------+------+
+     |     |      |      |
+     |   Grammar Vocabulary
+     |   Fillers  WPM  Sentiment
+     |            |
+     +------------+
+           |
+           v
+    Score Calculation
+           |
+           v
+      SQLite Database
+           |
+           v
+    Reports and Dashboard
 ```
-ai-communication-coach/
-├── backend/      FastAPI + SQLAlchemy + SQLite + faster-whisper + spaCy/NLTK
-└── frontend/     React + React Router + Axios + Chart.js (Vite)
+
+## Speech Analysis and Scoring
+
+The application evaluates speech using five metrics. Each metric receives a score from 0 to 100.
+
+| Metric | Weight | Description |
+|---|---:|---|
+| Grammar | 30% | Evaluates grammatical accuracy |
+| Vocabulary | 25% | Measures lexical diversity and advanced-word usage |
+| Speaking Speed (WPM) | 20% | Evaluates speaking speed against the target range |
+| Filler Words | 15% | Measures the frequency of filler words |
+| Sentiment | 10% | Evaluates sentiment using VADER |
+
+### Overall Communication Score
+
+The overall score is calculated using a weighted scoring approach:
+
+```text
+Overall Score =
+    (Grammar Score × 0.30) +
+    (Vocabulary Score × 0.25) +
+    (WPM Score × 0.20) +
+    (Filler Score × 0.15) +
+    (Sentiment Score × 0.10)
 ```
 
----
+The final score ranges from 0 to 100.
 
-## 1. Features
+## Project Structure
 
-- **Authentication** — register, login, logout, JWT-protected routes.
-- **Recording** — in-browser microphone recording via the MediaRecorder API,
-  with a live reactive waveform meter.
-- **Speech-to-text** — local transcription using `faster-whisper` (tiny model,
-  CPU/int8 by default — no API keys, no cloud calls).
-- **Analysis pipeline**:
-  - Grammar checking (`language_tool_python`)
-  - Vocabulary richness & advanced-word usage (`spaCy`)
-  - Filler word detection (`um`, `uh`, `like`, `you know`, ...)
-  - Speaking speed in words-per-minute
-  - Sentiment analysis (`NLTK` VADER)
-- **Scoring** — a single weighted **Communication Score** (0–100):
+```text
+Speech-Analysis-Web-App/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── database.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── auth.py
+│   │   │
+│   │   ├── routers/
+│   │   │   ├── auth_routes.py
+│   │   │   ├── speech_routes.py
+│   │   │   └── report_routes.py
+│   │   │
+│   │   └── services/
+│   │       ├── transcription.py
+│   │       ├── analysis.py
+│   │       └── scoring.py
+│   │
+│   ├── data/
+│   ├── uploads/
+│   ├── requirements.txt
+│   ├── .env.example
+│   └── run.py
+│
+├── frontend/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── styles/
+│   │
+│   ├── public/
+│   ├── package.json
+│   ├── vite.config.js
+│   └── .env.example
+│
+└── README.md
+```
 
-  | Component   | Weight |
-  |-------------|--------|
-  | Grammar     | 30%    |
-  | Vocabulary  | 25%    |
-  | WPM         | 20%    |
-  | Fillers     | 15%    |
-  | Sentiment   | 10%    |
+## Prerequisites
 
-- **Reports** — save any analyzed session as a report (SQLite).
-- **Dashboard** — average score, best score, average WPM/fillers, and a
-  score-trend line chart (Chart.js), computed server-side with
-  Pandas/NumPy.
-- **History** — browse, open, and delete every saved report.
+Install the following before running the application:
 
----
+- Python 3.10 or later
+- Node.js 18 or later
+- npm
+- Java 8 or later (for LanguageTool)
+- Git
+- FFmpeg, if required by your audio-decoding environment
 
-## 2. Tech stack
+## Installation and Setup
 
-| Layer      | Technology                                                            |
-|------------|------------------------------------------------------------------------|
-| Frontend   | React 18, React Router 6, Axios, Chart.js / react-chartjs-2, Vite      |
-| Backend    | FastAPI, SQLAlchemy, SQLite, Passlib (bcrypt), python-jose (JWT)       |
-| AI / NLP   | faster-whisper, spaCy, NLTK (VADER), language_tool_python              |
-| Data       | Pandas, NumPy                                                          |
+### 1. Clone the Repository
 
----
+```bash
+git clone https://github.com/YOUR_USERNAME/Speech-Analysis-Web-App.git
 
-## 3. Prerequisites
+cd Speech-Analysis-Web-App
+```
 
-- **Python 3.10+**
-- **Node.js 18+** and npm
-- **Java 8+** — required by `language_tool_python` (it runs a local
-  LanguageTool server in the background on first use).
-- **ffmpeg** — required by faster-whisper's audio decoding (via PyAV) for
-  reading the WebM/Opus audio produced by the browser's MediaRecorder.
-  - macOS: `brew install ffmpeg`
-  - Ubuntu/Debian: `sudo apt install ffmpeg`
-  - Windows: install from https://ffmpeg.org/download.html and add it to PATH
+Replace `YOUR_USERNAME` with your GitHub username.
 
-> The very first transcription/grammar-check request will be slower than
-> normal because faster-whisper, spaCy, and LanguageTool all download or
-> load their models/binaries lazily on first use.
+### 2. Backend Setup
 
----
-
-## 4. Backend setup
+Navigate to the backend directory:
 
 ```bash
 cd backend
+```
 
-# 1. Create and activate a virtual environment
+Create a virtual environment:
+
+```bash
 python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+```
 
-# 2. Install Python dependencies
+Activate the environment:
+
+**Windows:**
+
+```bash
+venv\Scripts\activate
+```
+
+**macOS/Linux:**
+
+```bash
+source venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Download the NLP models/corpora used by the analysis pipeline
+Download the required NLP resources:
+
+```bash
 python -m spacy download en_core_web_sm
+```
+
+```bash
 python -m nltk.downloader vader_lexicon punkt punkt_tab
+```
 
-# 4. Configure environment variables
-cp .env.example .env            # a working .env is already included by default
+Configure environment variables:
 
-# 5. Run the API (creates the SQLite DB + tables automatically on startup)
+```bash
+copy .env.example .env
+```
+
+For macOS/Linux:
+
+```bash
+cp .env.example .env
+```
+
+Update the environment variables as required, especially the JWT secret key.
+
+Start the backend server:
+
+```bash
 python run.py
 ```
 
-The API will be available at **http://localhost:8000**, with interactive
-docs at **http://localhost:8000/docs**.
+Backend API:
 
-> No manual database setup is required — `init_db()` runs automatically on
-> application startup and creates `data/app.db` plus the `users` and
-> `reports` tables if they don't already exist.
+```text
+http://localhost:8000
+```
 
----
+Interactive API documentation:
 
-## 5. Frontend setup
+```text
+http://localhost:8000/docs
+```
+
+### 3. Frontend Setup
+
+Open another terminal and navigate to the frontend directory:
 
 ```bash
 cd frontend
+```
 
-# 1. Install dependencies
+Install dependencies:
+
+```bash
 npm install
+```
 
-# 2. Configure environment variables
-cp .env.example .env            # a working .env is already included by default
+Configure environment variables:
 
-# 3. Run the dev server
+```bash
+copy .env.example .env
+```
+
+For macOS/Linux:
+
+```bash
+cp .env.example .env
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-The app will be available at **http://localhost:5173**.
+Frontend application:
 
-For a production build:
-
-```bash
-npm run build
-npm run preview   # serve the built bundle locally to verify it
+```text
+http://localhost:5173
 ```
+
+## API Endpoints
+
+All API endpoints use the `/api` prefix.
+
+| Method | Endpoint | Authentication | Description |
+|---|---|---|---|
+| POST | `/api/auth/register` | No | Register a new user |
+| POST | `/api/auth/login` | No | Authenticate a user |
+| GET | `/api/auth/me` | Yes | Retrieve current user details |
+| POST | `/api/speech/transcribe` | Yes | Upload audio and perform speech analysis |
+| POST | `/api/reports` | Yes | Save an analysis report |
+| GET | `/api/reports` | Yes | Retrieve saved reports |
+| GET | `/api/reports/{id}` | Yes | Retrieve a specific report |
+| DELETE | `/api/reports/{id}` | Yes | Delete a report |
+| GET | `/api/reports/stats/dashboard` | Yes | Retrieve dashboard statistics |
+
+Protected endpoints require a valid JWT access token in the Authorization header:
+
+```text
+Authorization: Bearer <access_token>
+```
+
+## Database Design
+
+The application uses SQLite with SQLAlchemy ORM.
+
+The primary database tables are:
+
+**Users**
+- Stores user account information.
+- Stores securely hashed passwords.
+- Supports authentication and user-specific data access.
+
+**Reports**
+- Stores speech analysis results.
+- Maintains individual metric scores and overall communication scores.
+- Supports report history and dashboard statistics.
+
+The database and tables are initialized automatically during application startup, according to the backend configuration.
+
+## Security
+
+- Passwords are hashed using bcrypt.
+- JWT tokens are used for authentication.
+- Protected endpoints require user authentication.
+- Reports are scoped to the authenticated user.
+- Environment variables are used for sensitive configuration.
+- Secret keys should never be committed to a public repository.
+
+Ensure `.env` files, database files, virtual environments, and temporary uploads are excluded from Git where appropriate.
+
+## Future Enhancements
+
+- Support for multiple languages.
+- More advanced pronunciation and fluency analysis.
+- Personalized speech improvement recommendations.
+- Progress comparison across multiple sessions.
+- Enhanced visualization and performance analytics.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience in:
+
+- Building full-stack web applications.
+- Developing REST APIs using FastAPI.
+- Integrating speech recognition and NLP libraries.
+- Implementing JWT authentication.
+- Managing relational databases using SQLAlchemy ORM.
+- Processing audio and extracting meaningful insights.
+- Building interactive dashboards using React and Chart.js.
 
 ---
 
-## 6. Running both together (VS Code)
+**Project:** Speech Analysis Web Application
 
-Open two integrated terminals in VS Code (``Terminal → Split Terminal``):
+**Domain:** Artificial Intelligence, Natural Language Processing, Full-Stack Development
 
-**Terminal 1 — backend**
-```bash
-cd backend
-source venv/bin/activate    # Windows: venv\Scripts\activate
-python run.py
-```
-
-**Terminal 2 — frontend**
-```bash
-cd frontend
-npm run dev
-```
-
-Then open **http://localhost:5173** in your browser, register a new
-account, allow microphone access, and start recording.
-
----
-
-## 7. Project structure
-
-```
-backend/
-  app/
-    main.py                FastAPI app, CORS, startup, router registration
-    config.py               Environment-driven settings
-    database.py             SQLAlchemy engine/session, init_db()
-    models.py                User & Report ORM models
-    schemas.py                Pydantic request/response models
-    auth.py                    JWT + bcrypt password hashing, get_current_user
-    routers/
-      auth_routes.py           /api/auth/register, /login, /me
-      speech_routes.py         /api/speech/transcribe
-      report_routes.py         /api/reports (CRUD) + /api/reports/stats/dashboard
-    services/
-      transcription.py         faster-whisper wrapper
-      analysis.py               grammar / vocabulary / fillers / sentiment / WPM
-      scoring.py                  weighted score computation
-  data/                          SQLite database file lives here
-  uploads/                       temporary audio files (deleted after processing)
-  requirements.txt
-  .env.example / .env
-  run.py
-
-frontend/
-  src/
-    api/
-      axios.js                Axios instance + auth/401 interceptors
-      endpoints.js              One function per backend endpoint
-    context/
-      AuthContext.jsx           Auth state, login/register/logout, session restore
-    hooks/
-      useAudioRecorder.js       MediaRecorder + Web Audio level metering
-    components/
-      Navbar, ProtectedRoute, Recorder, ScoreRing, MetricBar,
-      ReportRow, StatCard, TranscriptViewer, AlertBanner, LoadingSpinner
-    pages/
-      Login, Register, Dashboard, RecordSession, History, ReportDetail, NotFound
-    styles/
-      theme.css (tokens) / layout.css / components.css / pages.css
-  package.json
-  vite.config.js
-  .env.example / .env
-```
-
----
-
-## 8. API reference
-
-All endpoints are prefixed with `/api`. Protected endpoints require an
-`Authorization: Bearer <token>` header (handled automatically by the
-frontend's Axios instance).
-
-| Method | Endpoint                       | Auth | Description                              |
-|--------|---------------------------------|------|-------------------------------------------|
-| POST   | `/api/auth/register`            | No   | Create an account, returns a JWT          |
-| POST   | `/api/auth/login`                | No   | Log in, returns a JWT                      |
-| GET    | `/api/auth/me`                   | Yes  | Current user profile                       |
-| POST   | `/api/speech/transcribe`         | Yes  | Upload audio → transcript + full analysis  |
-| POST   | `/api/reports`                    | Yes  | Persist an analysis result as a report     |
-| GET    | `/api/reports`                     | Yes  | List the current user's reports            |
-| GET    | `/api/reports/{id}`                 | Yes  | Fetch a single report                       |
-| DELETE | `/api/reports/{id}`                  | Yes  | Delete a report                              |
-| GET    | `/api/reports/stats/dashboard`        | Yes  | Aggregate stats + score trend for charts     |
-
----
-
-## 9. How scoring works
-
-Each saved session is broken into five 0–100 sub-scores, then combined into
-the overall **Communication Score**:
-
-- **Grammar (30%)** — deducts points per grammar error relative to word count.
-- **Vocabulary (25%)** — blends lexical diversity (type-token ratio) with the
-  proportion of longer/advanced words used.
-- **WPM (20%)** — scores highest within the 120–160 WPM "ideal" conversational
-  range, falling off the further outside that range you speak.
-- **Fillers (15%)** — deducts points per filler word relative to word count.
-- **Sentiment (10%)** — maps VADER's compound sentiment score onto 0–100.
-
-```
-overall_score = grammar*0.30 + vocabulary*0.25 + wpm*0.20 + fillers*0.15 + sentiment*0.10
-```
-
-See `backend/app/services/scoring.py` for the exact formulas.
-
----
-
-## 10. Troubleshooting
-
-- **"Could not transcribe audio"** — make sure `ffmpeg` is installed and on
-  your PATH; faster-whisper relies on it (via PyAV) to decode the browser's
-  WebM/Opus recording.
-- **LanguageTool is slow to respond on the first request** — `language_tool_python`
-  downloads and starts a local Java-based LanguageTool server the first time
-  it's used in a process. Subsequent requests are fast. Make sure Java 8+ is
-  installed.
-- **spaCy model not found** — run `python -m spacy download en_core_web_sm`
-  inside your backend virtual environment (the app also attempts to
-  auto-download it on first use if missing).
-- **CORS errors in the browser console** — confirm `FRONTEND_ORIGINS` in
-  `backend/.env` includes the exact origin your frontend is running on
-  (default: `http://localhost:5173`).
-- **Microphone permission denied** — most browsers require HTTPS or
-  `localhost` to grant microphone access; `http://localhost:5173` works
-  out of the box in development.
-
----
-
-## 11. Security notes
-
-- Passwords are hashed with bcrypt (`passlib`) — plaintext passwords are
-  never stored.
-- Authentication uses signed JWTs (`python-jose`); change `SECRET_KEY` in
-  `backend/.env` before deploying anywhere beyond local development.
-- All report/speech endpoints are scoped to `get_current_user`, so users can
-  only ever read, list, or delete their own data.
+**Developed using:** Python, FastAPI, React, and NLP technologies.
